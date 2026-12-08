@@ -1,0 +1,45 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Socket Lab</title>
+</head>
+
+<body>
+    <h1>Socket.IO Assignment</h1>
+
+    <h2 id="welcome"></h2>
+
+    <h2>Shout Feature</h2>
+
+    <input id="message" placeholder="Enter your message">
+
+    <button onclick="sendMessage()">Shout</button>
+
+    <h3 id="result"></h3>
+
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        const socket = io();
+
+        // Send message to server
+        function sendMessage() {
+            const text = document.getElementById("message").value;
+
+            socket.emit("shout", text);
+        }
+
+        // Receive welcome message
+        socket.on("welcome", (data) => {
+            document.getElementById("welcome").innerText = data.message;
+        });
+
+        // Receive uppercase message
+        socket.on("shouted", (result) => {
+            document.getElementById("result").innerText = result;
+        });
+    </script>
+</body>
+</html>
