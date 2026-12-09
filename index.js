@@ -4,32 +4,51 @@ const { createServer } = require("http");
 const { Server } = require("socket.io");
 
 const app = express();
-
 const httpServer = createServer(app);
 const io = new Server(httpServer);
 
 app.use(express.static("public"));
 
-let count = 0;
+let online = 0;
+let totalVisitors = 0;
 
 io.on("connection", (socket) => {
-    count++;
+    online++;
+    totalVisitors++;
 
-    console.log("Client connected");
-    console.log("Online users:", count);
+    console.log(
+        `connected: ${socket.id} (online: ${online})`
+    );
 
-    // Send welcome message
+    // TASK 1: Welcome
     socket.emit("welcome", {
-        message: `Welcome! You are visitor ${count}`
+        message: "Welcome!",
+        visitorNumber: totalVisitors
     });
 
-    // Receive shout message
+    // TASK 2: Shout
     socket.on("shout", (text) => {
         const result = text.toUpperCase();
-
-        // Send uppercase message back
         socket.emit("shouted", result);
     });
+
+    // TASK 3: Add
+    socket.on("add", (data) => {
+        const { a, b } = data;
+
+        if (typeof a !== "number" || typeof b !== "number") {
+            socket.emit("bad_input", {
+                error: "a and b must be numbers"
+            });
+        } else {
+            const sum = a + b;
+
+            socket.emit("result", {
+                sum: sum
+            });
+        }
+    });
+
 });
 
 httpServer.listen(3000, () => {

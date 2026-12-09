@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -9,8 +8,10 @@
 <body>
     <h1>Socket.IO Assignment</h1>
 
+    <!-- TASK 1: Welcome -->
     <h2 id="welcome"></h2>
 
+    <!-- TASK 2: Shout -->
     <h2>Shout Feature</h2>
 
     <input id="message" placeholder="Enter your message">
@@ -19,26 +20,58 @@
 
     <h3 id="result"></h3>
 
+    <!-- TASK 3: Add -->
+    <h2>Add Two Numbers</h2>
+
+    <input id="a" type="number" placeholder="First number">
+
+    <input id="b" type="number" placeholder="Second number">
+
+    <button onclick="addNumbers()">Add</button>
+
+    <h3 id="sum"></h3>
+
     <script src="/socket.io/socket.io.js"></script>
 
     <script>
         const socket = io();
 
-        // Send message to server
+        // TASK 1: Receive welcome
+        socket.on("welcome", (data) => {
+            document.getElementById("welcome").innerText =
+                `${data.message} You are visitor #${data.visitorNumber}`;
+        });
+
+        // TASK 2: Send shout
         function sendMessage() {
             const text = document.getElementById("message").value;
 
             socket.emit("shout", text);
         }
 
-        // Receive welcome message
-        socket.on("welcome", (data) => {
-            document.getElementById("welcome").innerText = data.message;
-        });
-
-        // Receive uppercase message
+        // TASK 2: Receive shouted message
         socket.on("shouted", (result) => {
             document.getElementById("result").innerText = result;
+        });
+
+        // TASK 3: Send two numbers
+        function addNumbers() {
+            const a = Number(document.getElementById("a").value);
+            const b = Number(document.getElementById("b").value);
+
+            socket.emit("add", { a, b });
+        }
+
+        // TASK 3: Receive sum
+        socket.on("result", (data) => {
+            document.getElementById("sum").innerText =
+                `Sum: ${data.sum}`;
+        });
+
+        // TASK 3: Receive error
+        socket.on("bad_input", (data) => {
+            document.getElementById("sum").innerText =
+                `Error: ${data.error}`;
         });
     </script>
 </body>
